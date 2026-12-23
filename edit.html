@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Editor Struktur Organisasi PT PNM (Persero)</title>
+  <style>
+    :root {
+      --primary-blue: #005b96;
+      --bod-blue: #a8d4f5;
+      --bod-border: #3a7ca5;
+      --line-color: #333;
+      --bg-light: #eef2f6;
+      --box-bg: #ffffff;
+      --text-color: #1f2937;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg-light);
+      color: var(--text-color);
+      font-size: 11px;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .toolbar .brand {
+      font-weight: 700;
+      font-size: 13px;
+      margin-right: 10px;
+      color: #38bdf8;
+    }
+    .toolbar button, .toolbar select, .toolbar a.btn-link {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 6px 10px;
+      border-radius: 5px;
+      font-size: 11px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.15s;
+    }
+    .toolbar button:hover, .toolbar select:hover, .toolbar a.btn-link:hover {
+      background: #334155;
+    }
+    .toolbar button.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+    .toolbar button.danger {
+      background: #991b1b;
+      border-color: #ef4444;
+    }
+    .toolbar button.success {
+      background: #065f46;
+      border-color: #10b981;
+    }
+    .toolbar a.preview-btn {
+      background: #7c3aed;
+      border-color: #a78bfa;
+      font-weight: 600;
+    }
+    .toolbar a.preview-btn:hover {
+      background: #6d28d9;
+    }
+    .toolbar .status {
+      margin-left: auto;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .workspace {
+      padding: 20px;
+      overflow: auto;
+    }
+    .canvas-container {
+      width: 1480px;
+      height: 920px;
+      margin: 0 auto;
+      background: #fff;
+      position: relative;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    .chart-header {
+      position: absolute;
+      top: 14px;
+      left: 24px;
+      right: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--primary-blue);
+      padding-bottom: 8px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .chart-header .left { font-weight: 700; font-size: 14px; color: #b91c1c; }
+    .chart-header .left span { display: block; font-weight: 500; color: #374151; font-size: 11px; }
+    .chart-header .center { text-align: center; }
+    .chart-header .center h1 { font-size: 17px; color: var(--primary-blue); }
+    .chart-header .center p { font-size: 10.5px; color: #4b5563; }
+    .chart-header .right { font-weight: 800; font-size: 20px; color: var(--primary-blue); }
+    .kantor-pusat-frame {
+      position: absolute;
+      left: 24px;
+      top: 230px;
+      width: 1432px;
+      height: 445px;
+      border: 2px solid #333;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .kantor-pusat-label {
+      position: absolute;
+      top: -18px;
+      left: 0;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .bod-label {
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    svg.lines-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+    #lines-svg path.line-hit {
+      pointer-events: stroke;
+      cursor: grab;
+    }
+    #lines-svg path.line-hit:hover {
+      stroke: rgba(2, 132, 199, 0.35);
+    }
+    #lines-svg path.line-hit:active {
+      cursor: grabbing;
+    }
+    #lines-svg circle.line-handle {
+      pointer-events: all;
+      cursor: move;
+      fill: #0284c7;
+      stroke: #ffffff;
+      stroke-width: 1.5;
+      transition: r 0.1s;
+    }
+    #lines-svg circle.line-handle:hover {
+      fill: #0369a1;
+      r: 7;
+    }
+    #lines-svg circle.line-end-handle {
+      pointer-events: all;
+      cursor: move;
+      fill: #10b981;
+      stroke: #ffffff;
+      stroke-width: 1.5;
+      transition: r 0.1s;
+    }
+    #lines-svg circle.line-end-handle:hover {
+      fill: #059669;
+      r: 6.5;
+    }
+    #lines-svg circle.line-waypoint-handle {
+      pointer-events: all;
+      cursor: move;
+      fill: #f97316;
+      stroke: #ffffff;
+      stroke-width: 1.5;
+      transition: r 0.1s;
+    }
+    #lines-svg circle.line-waypoint-handle:hover {
+      fill: #ea580c;
+      r: 7;
+    }
+    .node {
+      position: absolute;
+      background: var(--box-bg);
+      border: 1.5px solid var(--line-color);
+      border-radius: 3px;
+      padding: 5px 8px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 10px;
+      line-height: 1.25;
+      min-width: 100px;
+      cursor: grab;
+      z-index: 5;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .node:active { cursor: grabbing; }
+    .node.bod { background: var(--bod-blue); border-color: var(--bod-border); font-weight: 700; text-transform: uppercase; }
+    .node.header-group { background: #e5eef5; border-color: #64748b; font-weight: 700; }
+    .node.sub { font-weight: 500; background: #fff; }
+    .node.selected { outline: 2.5px solid #0284c7; box-shadow: 0 0 0 4px rgba(2,132,199,0.2); }
+    .node.connect-source { outline: 2.5px solid #16a34a; box-shadow: 0 0 0 4px rgba(22,163,74,0.25); }
+    .node[contenteditable="true"] { cursor: text; user-select: text; outline: 2.5px solid #f59e0b; }
+    .group-box {
+      position: absolute;
+      border: 1.5px solid #333;
+      background: #f9fafb;
+      z-index: 2;
+      cursor: grab;
+      user-select: none;
+    }
+    .group-box:active { cursor: grabbing; }
+    .group-box.selected { outline: 2px dashed #0284c7; }
+    .group-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 10px;
+      padding: 4px;
+      border-bottom: 1px solid #cbd5e1;
+      pointer-events: none;
+    }
+
+    /* Popup / Modal Detail Kotak */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+      overflow: hidden;
+      font-size: 12.5px;
+    }
+    .modal-header {
+      background: var(--primary-blue);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h2 {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 16px;
+      max-height: 68vh;
+      overflow-y: auto;
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #1e293b;
+      font-size: 11.5px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+    .bagian-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .bagian-header label {
+      margin-bottom: 0;
+    }
+    .btn-add-bagian {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .btn-add-bagian:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .bagian-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .bagian-item {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .bagian-item span {
+      min-width: 20px;
+      font-weight: 700;
+      color: #475569;
+      font-size: 11px;
+    }
+    .bagian-item button {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 9px;
+      cursor: pointer;
+      font-size: 11px;
+    }
+    .modal-footer {
+      background: #f1f5f9;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .modal-footer button {
+      padding: 7px 14px;
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .btn-cancel { background: #cbd5e1; color: #1e293b; }
+    .btn-save { background: #065f46; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span class="brand">PNM Org Editor (Halaman Edit)</span>
+    <select id="new-box-type" title="Pilih jenis kotak baru">
+      <option value="sub">Kotak Biasa (Putih)</option>
+      <option value="header-group">Kotak EVP / Kepala (Abu)</option>
+      <option value="bod">Kotak Direksi (Biru)</option>
+    </select>
+    <button id="btn-add-box" class="success">+ Tambah Kotak</button>
+    <button id="btn-delete-box" class="danger">Hapus Kotak</button>
+    <span style="color:#475569">|</span>
+    <select id="line-style" title="Pilih jenis garis">
+      <option value="solid">Garis Lurus (Solid)</option>
+      <option value="dashed">Garis Putus-Putus (Dashed)</option>
+    </select>
+    <button id="btn-connect">Hubungkan Garis</button>
+    <button id="btn-undo-line">Hapus Garis Terakhir</button>
+    <button id="btn-reset">Reset Awal</button>
+    <span style="color:#475569">|</span>
+    <a href="index.html" class="btn-link preview-btn" id="btn-open-hasil">Buka Halaman Hasil &rarr;</a>
+    <span class="status" id="status-text">Klik kotak untuk detail/popup | Geser untuk pindah</span>
+  </div>
+
+  <div class="workspace">
+    <div class="canvas-container" id="canvas">
+      <div class="chart-header">
+        <div class="left">Danantara <span>Indonesia</span></div>
+        <div class="center">
+          <h1>Struktur Organisasi PT Permodalan Nasional Madani (Persero)</h1>
+          <p>Berlaku Efektif tanggal 16 Desember 2026 (Sesuai Surat Persetujuan Dewan Komisaris Nomor: S-179/PNM-KOM/XII/26)</p>
+        </div>
+        <div class="right">PNM</div>
+      </div>
+
+      <div class="kantor-pusat-frame">
+        <div class="kantor-pusat-label">Kantor Pusat</div>
+        <div class="bod-label">Board of Directors</div>
+      </div>
+
+      <div class="group-box" id="grp-dekom" style="left: 1090px; top: 82px; width: 350px; height: 120px;">
+        <div class="group-title">KOMITE DEWAN KOMISARIS</div>
+      </div>
+
+      <div class="group-box" id="grp-direksi" style="left: 930px; top: 695px; width: 520px; height: 200px;">
+        <div class="group-title">KOMITE DIREKSI</div>
+      </div>
+
+      <svg id="lines-svg" class="lines-layer"></svg>
+    </div>
+  </div>
+
+  <!-- Popup Edit Detail Kotak -->
+  <div class="modal-overlay" id="detail-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title">Detail Kotak</h2>
+        <button class="modal-close" id="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="input-judul">Nama Bagian</label>
+          <input type="text" id="input-judul" placeholder="Nama bagian / kotak..." />
+        </div>
+        <div class="form-group">
+          <label for="input-singkatan">Singkatan</label>
+          <input type="text" id="input-singkatan" placeholder="Contoh: TKSK, EVP-MR, WECOM..." />
+        </div>
+        <div class="form-group">
+          <label for="input-kepala">Kepala Divisi</label>
+          <input type="text" id="input-kepala" placeholder="Nama Kepala Divisi..." />
+        </div>
+        <div class="form-group">
+          <label for="input-wakil">Wakil Kepala Divisi</label>
+          <input type="text" id="input-wakil" placeholder="Nama Wakil Kepala Divisi..." />
+        </div>
+        <div class="form-group">
+          <div class="bagian-header">
+            <label>Bagian (1 - 10 Bagian)</label>
+            <button type="button" class="btn-add-bagian" id="btn-add-bagian">+ Tambah Bagian</button>
+          </div>
+          <div class="bagian-list" id="bagian-list"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" id="btn-cancel-modal">Batal</button>
+        <button type="button" class="btn-save" id="btn-save-modal">Simpan Detail</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "pnm_org_chart_data_v12";
+    const canvas = document.getElementById("canvas");
+    const svg = document.getElementById("lines-svg");
+    const statusText = document.getElementById("status-text");
+    const btnConnect = document.getElementById("btn-connect");
+
+    const modal = document.getElementById("detail-modal");
+    const modalTitle = document.getElementById("modal-title");
+    const inputJudul = document.getElementById("input-judul");
+    const inputSingkatan = document.getElementById("input-singkatan");
+    const inputKepala = document.getElementById("input-kepala");
+    const inputWakil = document.getElementById("input-wakil");
+    const bagianListEl = document.getElementById("bagian-list");
+    const btnAddBagian = document.getElementById("btn-add-bagian");
+
+    let activeDragEl = null;
+    let dragStartX = 0, dragStartY = 0, dragOrigX = 0, dragOrigY = 0;
+    let activeDragLineIndex = null;
+    let activeDragLinePart = null; // 'mid' | 'from' | 'to' | 'waypoint'
+    let activeDragWaypointIdx = -1;
+    let hasLineDragged = false;
+    let lineDragStartX = 0, lineDragStartY = 0;
+    let hasMoved = false;
+    let selectedNodeId = null;
+    let modalNodeId = null;
+    let connectMode = false;
+    let connectSourceId = null;
+    let nodeCounter = 1;
+    let nodeDetails = {};
+
+    const defaultNodes = [
+      { id: "rups", text: "RUPS", x: 640, y: 86, w: 140, h: 36, type: "" },
+      { id: "dps", text: "Dewan Pengawas Syariah", x: 430, y: 148, w: 145, h: 38, type: "" },
+      { id: "dekom", text: "DEWAN KOMISARIS", x: 880, y: 148, w: 155, h: 38, type: "" },
+      { id: "kd1", text: "Komite Audit", x: 1105, y: 116, w: 155, h: 32, type: "sub" },
+      { id: "kd2", text: "Komite Nominasi & Remunerasi", x: 1272, y: 116, w: 155, h: 32, type: "sub" },
+      { id: "kd3", text: "Komite Pemantau Risiko", x: 1105, y: 158, w: 155, h: 32, type: "sub" },
+      { id: "kd4", text: "Komite Tata Kelola Terintegrasi", x: 1272, y: 158, w: 155, h: 32, type: "sub" },
+      { id: "dirut", text: "DIREKTUR UTAMA", x: 625, y: 245, w: 170, h: 42, type: "bod" },
+      { id: "wadirut", text: "WAKIL DIREKTUR UTAMA", x: 420, y: 270, w: 170, h: 40, type: "bod" },
+      { id: "dir-keu", text: "DIREKTUR KEUANGAN", x: 250, y: 318, w: 155, h: 44, type: "bod" },
+      { id: "dir-ops", text: "DIREKTUR OPERASIONAL & HUB. KELEMBAGAAN", x: 485, y: 318, w: 185, h: 44, type: "bod" },
+      { id: "dir-bisnis", text: "DIREKTUR BISNIS & SDM", x: 750, y: 318, w: 175, h: 44, type: "bod" },
+      { id: "dir-it", text: "DIREKTUR DIGITAL & TI", x: 990, y: 318, w: 165, h: 44, type: "bod" },
+      { id: "kep-tksk", text: "Kepala Tata Kelola Syariah & Kepatuhan", x: 38, y: 396, w: 118, h: 46, type: "header-group" },
+      { id: "tk1", text: "Legal", x: 52, y: 458, w: 104, h: 32, type: "sub" },
+      { id: "tk2", text: "Kepatuhan", x: 52, y: 498, w: 104, h: 32, type: "sub" },
+      { id: "tk3", text: "Tata Kelola Syariah", x: 52, y: 538, w: 104, h: 34, type: "sub" },
+      { id: "evp-mr", text: "EVP Manajemen Risiko", x: 166, y: 396, w: 112, h: 46, type: "header-group" },
+      { id: "mr1", text: "Manajemen Risiko Ops & Korporasi", x: 178, y: 458, w: 104, h: 38, type: "sub" },
+      { id: "mr2", text: "Manajemen Risiko Kredit", x: 178, y: 504, w: 104, h: 34, type: "sub" },
+      { id: "mr3", text: "Pengawasan", x: 178, y: 546, w: 104, h: 30, type: "sub" },
+      { id: "keu1", text: "Tresuri dan Pendanaan", x: 298, y: 406, w: 112, h: 34, type: "sub" },
+      { id: "keu2", text: "Akuntansi Manajemen & Keuangan", x: 298, y: 448, w: 112, h: 36, type: "sub" },
+      { id: "keu3", text: "Rencana Strategi Perusahaan", x: 298, y: 492, w: 112, h: 34, type: "sub" },
+      { id: "keu4", text: "Enterprise Information Management", x: 298, y: 534, w: 112, h: 36, type: "sub" },
+      { id: "ops1", text: "Pengadaan & Pengendalian Infrastruktur", x: 428, y: 406, w: 116, h: 38, type: "sub" },
+      { id: "ops2", text: "Operasi", x: 428, y: 452, w: 116, h: 32, type: "sub" },
+      { id: "ops3", text: "Pengelolaan Jaringan", x: 428, y: 492, w: 116, h: 32, type: "sub" },
+      { id: "evp-hkp", text: "EVP Hub. Kelembagaan & Pemberdayaan", x: 556, y: 396, w: 120, h: 46, type: "header-group" },
+      { id: "hkp1", text: "Hubungan Kelembagaan", x: 568, y: 458, w: 108, h: 34, type: "sub" },
+      { id: "hkp2", text: "Pengembangan Kapasitas Usaha & TJSL", x: 568, y: 500, w: 108, h: 38, type: "sub" },
+      { id: "evp-bisnis", text: "EVP Bisnis", x: 696, y: 396, w: 112, h: 40, type: "header-group" },
+      { id: "bs1", text: "Bisnis Mikro", x: 710, y: 458, w: 100, h: 32, type: "sub" },
+      { id: "bs2", text: "Credit Recovery", x: 710, y: 498, w: 100, h: 32, type: "sub" },
+      { id: "bs3", text: "Jasa Manajemen", x: 710, y: 538, w: 100, h: 32, type: "sub" },
+      { id: "hc1", text: "Human Capital Services", x: 822, y: 406, w: 104, h: 36, type: "sub" },
+      { id: "hc2", text: "HC Strategic & Development", x: 822, y: 452, w: 104, h: 38, type: "sub" },
+      { id: "it1", text: "Strategi & Perencanaan TI", x: 944, y: 406, w: 116, h: 36, type: "sub" },
+      { id: "it2", text: "Pengembangan Aplikasi TI", x: 944, y: 450, w: 116, h: 36, type: "sub" },
+      { id: "it3", text: "Operasional TI", x: 944, y: 494, w: 116, h: 32, type: "sub" },
+      { id: "it4", text: "Desk Security TI", x: 944, y: 534, w: 116, h: 32, type: "sub" },
+      { id: "evp-stkp", text: "EVP Strategic Transf. & Kredit Program", x: 1078, y: 396, w: 118, h: 46, type: "header-group" },
+      { id: "st1", text: "Strategic Transformation", x: 1090, y: 458, w: 106, h: 34, type: "sub" },
+      { id: "st2", text: "Pengembangan Bisnis", x: 1090, y: 500, w: 106, h: 34, type: "sub" },
+      { id: "st3", text: "Pengelolaan Kredit Program", x: 1090, y: 542, w: 106, h: 36, type: "sub" },
+      { id: "kep-spi", text: "Kepala Satuan Pengawasan Intern", x: 1208, y: 396, w: 118, h: 46, type: "header-group" },
+      { id: "sp1", text: "Pengendalian Mutu & Audit TI", x: 1220, y: 458, w: 106, h: 38, type: "sub" },
+      { id: "sp2", text: "Audit Operasional & Investigasi", x: 1220, y: 504, w: 106, h: 38, type: "sub" },
+      { id: "corsec", text: "Corporate Secretary", x: 1338, y: 396, w: 106, h: 42, type: "header-group" },
+      { id: "reg1", text: "Regional UMi 1", x: 520, y: 702, w: 126, h: 32, type: "" },
+      { id: "reg2", text: "Regional UMi 2", x: 520, y: 744, w: 126, h: 32, type: "" },
+      { id: "reg3", text: "Regional UMi 3", x: 520, y: 786, w: 126, h: 32, type: "" },
+      { id: "cabang", text: "Kantor Cabang", x: 745, y: 816, w: 130, h: 32, type: "" },
+      { id: "unit", text: "Kantor Unit", x: 745, y: 862, w: 130, h: 32, type: "" },
+      { id: "kdir1", text: "Komite ALCO", x: 944, y: 728, w: 156, h: 26, type: "sub" },
+      { id: "kdir2", text: "Komite Investasi", x: 1112, y: 728, w: 156, h: 26, type: "sub" },
+      { id: "kdir3", text: "Komite Produk", x: 1280, y: 728, w: 156, h: 26, type: "sub" },
+      { id: "kdir4", text: "Komite Penanganan Pelanggaran", x: 944, y: 762, w: 156, h: 26, type: "sub" },
+      { id: "kdir5", text: "Komite Manajemen Risiko", x: 1112, y: 762, w: 156, h: 26, type: "sub" },
+      { id: "kdir6", text: "Komite Pengendalian Risiko Ops", x: 1280, y: 762, w: 156, h: 26, type: "sub" },
+      { id: "kdir7", text: "Komite Pembiayaan", x: 944, y: 796, w: 156, h: 26, type: "sub" },
+      { id: "kdir8", text: "Komite TJSL", x: 1112, y: 796, w: 156, h: 26, type: "sub" },
+      { id: "kdir9", text: "Komite Pengarah IT", x: 1280, y: 796, w: 156, h: 26, type: "sub" },
+      { id: "kdir10", text: "Komite Pengarah Data", x: 944, y: 830, w: 156, h: 26, type: "sub" },
+      { id: "kdir11", text: "Komite Human Capital", x: 1112, y: 830, w: 156, h: 26, type: "sub" },
+      { id: "kdir12", text: "Komite Man. Risiko Terintegrasi", x: 1280, y: 830, w: 156, h: 26, type: "sub" },
+      { id: "kdir13", text: "Komite Remedial (WECOM)", x: 1280, y: 864, w: 156, h: 26, type: "sub" },
+    ];
+
+    const defaultLines = [
+      { from: "rups", to: "dirut", style: "solid" },
+      { from: "dps", to: "rups", style: "solid" },
+      { from: "rups", to: "dekom", style: "solid" },
+      { from: "dekom", to: "dirut", style: "dashed" },
+      { from: "dirut", to: "wadirut", style: "solid" },
+      { from: "dirut", to: "dir-keu", style: "solid" },
+      { from: "dirut", to: "dir-ops", style: "solid" },
+      { from: "dirut", to: "dir-bisnis", style: "solid" },
+      { from: "dirut", to: "dir-it", style: "solid" },
+      { from: "dirut", to: "kep-tksk", style: "solid" },
+      { from: "dirut", to: "evp-mr", style: "solid" },
+      { from: "dirut", to: "evp-stkp", style: "solid" },
+      { from: "dirut", to: "kep-spi", style: "solid" },
+      { from: "dirut", to: "corsec", style: "solid" },
+      { from: "kd1", to: "kep-spi", style: "dashed" },
+      { from: "kep-tksk", to: "tk1", style: "solid" },
+      { from: "kep-tksk", to: "tk2", style: "solid" },
+      { from: "kep-tksk", to: "tk3", style: "solid" },
+      { from: "evp-mr", to: "mr1", style: "solid" },
+      { from: "evp-mr", to: "mr2", style: "solid" },
+      { from: "evp-mr", to: "mr3", style: "solid" },
+      { from: "dir-keu", to: "keu1", style: "solid" },
+      { from: "dir-keu", to: "keu2", style: "solid" },
+      { from: "dir-keu", to: "keu3", style: "solid" },
+      { from: "dir-keu", to: "keu4", style: "solid" },
+      { from: "dir-ops", to: "ops1", style: "solid" },
+      { from: "dir-ops", to: "ops2", style: "solid" },
+      { from: "dir-ops", to: "ops3", style: "solid" },
+      { from: "dir-ops", to: "evp-hkp", style: "solid" },
+      { from: "evp-hkp", to: "hkp1", style: "solid" },
+      { from: "evp-hkp", to: "hkp2", style: "solid" },
+      { from: "dir-bisnis", to: "evp-bisnis", style: "solid" },
+      { from: "dir-bisnis", to: "hc1", style: "solid" },
+      { from: "dir-bisnis", to: "hc2", style: "solid" },
+      { from: "evp-bisnis", to: "bs1", style: "solid" },
+      { from: "evp-bisnis", to: "bs2", style: "solid" },
+      { from: "evp-bisnis", to: "bs3", style: "solid" },
+      { from: "dir-it", to: "it1", style: "solid" },
+      { from: "dir-it", to: "it2", style: "solid" },
+      { from: "dir-it", to: "it3", style: "solid" },
+      { from: "dir-it", to: "it4", style: "solid" },
+      { from: "evp-stkp", to: "st1", style: "solid" },
+      { from: "evp-stkp", to: "st2", style: "solid" },
+      { from: "evp-stkp", to: "st3", style: "solid" },
+      { from: "kep-spi", to: "sp1", style: "solid" },
+      { from: "kep-spi", to: "sp2", style: "solid" },
+      { from: "evp-bisnis", to: "reg1", style: "solid" },
+      { from: "evp-bisnis", to: "reg2", style: "solid" },
+      { from: "evp-bisnis", to: "reg3", style: "solid" },
+      { from: "reg1", to: "cabang", style: "dashed" },
+      { from: "reg2", to: "cabang", style: "dashed" },
+      { from: "reg3", to: "cabang", style: "dashed" },
+      { from: "cabang", to: "unit", style: "solid" },
+    ];
+
+    let lines = [];
+
+    function saveState() {
+      const nodesData = Array.from(document.querySelectorAll(".node")).map(el => ({
+        id: el.id,
+        text: el.textContent,
+        x: parseFloat(el.style.left) || 0,
+        y: parseFloat(el.style.top) || 0,
+        w: parseFloat(el.style.width) || el.offsetWidth,
+        h: parseFloat(el.style.minHeight) || el.offsetHeight,
+        type: el.dataset.type || ""
+      }));
+      const groupsData = Array.from(document.querySelectorAll(".group-box")).map(el => ({
+        id: el.id,
+        left: parseFloat(el.style.left) || 0,
+        top: parseFloat(el.style.top) || 0
+      }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        nodes: nodesData,
+        lines,
+        groups: groupsData,
+        nodeCounter,
+        details: nodeDetails
+      }));
+      statusText.textContent = "Tersimpan (" + new Date().toLocaleTimeString("id-ID") + ")";
+    }
+
+    // Modal / Popup Bagian dinamis (1 - 10)
+    function updateBagianNumbers() {
+      const items = bagianListEl.querySelectorAll(".bagian-item");
+      items.forEach((item, idx) => {
+        item.querySelector("span").textContent = (idx + 1) + ".";
+      });
+      btnAddBagian.disabled = items.length >= 10;
+    }
+
+    function addBagianRow(value = "") {
+      if (bagianListEl.querySelectorAll(".bagian-item").length >= 10) return;
+      const row = document.createElement("div");
+      row.className = "bagian-item";
+      const num = document.createElement("span");
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = "Nama bagian...";
+      input.value = value;
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.textContent = "Hapus";
+      delBtn.addEventListener("click", () => {
+        if (bagianListEl.querySelectorAll(".bagian-item").length <= 1) {
+          input.value = "";
+          return;
+        }
+        row.remove();
+        updateBagianNumbers();
+      });
+      row.appendChild(num);
+      row.appendChild(input);
+      row.appendChild(delBtn);
+      bagianListEl.appendChild(row);
+      updateBagianNumbers();
+    }
+
+    function openDetailModal(nodeId) {
+      const el = document.getElementById(nodeId);
+      if (!el || el.classList.contains("group-box")) return;
+      modalNodeId = nodeId;
+      modalTitle.textContent = el.textContent;
+      inputJudul.value = el.textContent.trim();
+      const d = nodeDetails[nodeId] || { singkatan: "", kepala: "", wakil: "", bagian: [""] };
+      inputSingkatan.value = d.singkatan || "";
+      inputKepala.value = d.kepala || "";
+      inputWakil.value = d.wakil || "";
+      bagianListEl.innerHTML = "";
+      const list = (d.bagian && d.bagian.length > 0) ? d.bagian.slice(0, 10) : [""];
+      list.forEach(b => addBagianRow(b));
+      modal.classList.add("open");
+    }
+
+    function closeDetailModal() {
+      modal.classList.remove("open");
+      modalNodeId = null;
+    }
+
+    btnAddBagian.addEventListener("click", () => addBagianRow(""));
+    document.getElementById("modal-close-btn").addEventListener("click", closeDetailModal);
+    document.getElementById("btn-cancel-modal").addEventListener("click", closeDetailModal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeDetailModal(); });
+
+    document.getElementById("btn-save-modal").addEventListener("click", () => {
+      if (!modalNodeId) return;
+      const elNode = document.getElementById(modalNodeId);
+      const judulBaru = inputJudul.value.trim();
+      if (elNode && judulBaru) {
+        elNode.textContent = judulBaru;
+        modalTitle.textContent = judulBaru;
+      }
+      const bagianVals = Array.from(bagianListEl.querySelectorAll("input"))
+        .map(i => i.value.trim())
+        .filter(v => v.length > 0)
+        .slice(0, 10);
+      nodeDetails[modalNodeId] = {
+        singkatan: inputSingkatan.value.trim(),
+        kepala: inputKepala.value.trim(),
+        wakil: inputWakil.value.trim(),
+        bagian: bagianVals
+      };
+      drawLines();
+      saveState();
+      closeDetailModal();
+    });
+
+    // Drag & Drop (bedakan klik biasa vs geser)
+    window.addEventListener("mousemove", (e) => {
+      if (activeDragLineIndex !== null) {
+        if (Math.abs(e.clientX - lineDragStartX) > 3 || Math.abs(e.clientY - lineDragStartY) > 3) {
+          hasLineDragged = true;
+        }
+        const cRect = canvas.getBoundingClientRect();
+        const px = e.clientX - cRect.left;
+        const py = e.clientY - cRect.top;
+        const line = lines[activeDragLineIndex];
+        if (line) {
+          if (activeDragLinePart === "from") {
+            const fromEl = document.getElementById(line.from);
+            if (fromEl) {
+              const snap = snapToNearestEdge(fromEl.getBoundingClientRect(), cRect, px, py);
+              line.fromSide = snap.side;
+              line.fromRatio = snap.ratio;
+              drawLines();
+            }
+          } else if (activeDragLinePart === "to") {
+            const toEl = document.getElementById(line.to);
+            if (toEl) {
+              const snap = snapToNearestEdge(toEl.getBoundingClientRect(), cRect, px, py);
+              line.toSide = snap.side;
+              line.toRatio = snap.ratio;
+              drawLines();
+            }
+          } else if (activeDragLinePart === "waypoint" && Array.isArray(line.waypoints) && line.waypoints[activeDragWaypointIdx]) {
+            line.waypoints[activeDragWaypointIdx].x = Math.round(px);
+            line.waypoints[activeDragWaypointIdx].y = Math.round(py);
+            drawLines();
+          } else {
+            const geo = getLineGeometry(line, cRect);
+            if (geo) {
+              if (geo.mode === "horizontal") {
+                line.midPos = Math.round(px);
+              } else {
+                line.midPos = Math.round(py);
+              }
+              drawLines();
+            }
+          }
+        }
+        return;
+      }
+      if (!activeDragEl) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) hasMoved = true;
+      activeDragEl.style.left = Math.max(0, dragOrigX + dx) + "px";
+      activeDragEl.style.top = Math.max(0, dragOrigY + dy) + "px";
+      drawLines();
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (activeDragLineIndex !== null) {
+        const dragged = hasLineDragged;
+        activeDragLineIndex = null;
+        activeDragLinePart = null;
+        activeDragWaypointIdx = -1;
+        if (dragged) saveState();
+        return;
+      }
+      if (activeDragEl) {
+        const el = activeDragEl;
+        activeDragEl = null;
+        if (hasMoved) {
+          saveState();
+        } else if (el.classList.contains("node") && !connectMode && el.getAttribute("contenteditable") !== "true") {
+          clearTimeout(el._clickTimer);
+          const targetId = el.id;
+          el._clickTimer = setTimeout(() => {
+            if (document.getElementById(targetId)?.getAttribute("contenteditable") !== "true") {
+              openDetailModal(targetId);
+            }
+          }, 220);
+        }
+      }
+    });
+
+    function makeDraggable(el, isNode = true) {
+      el.addEventListener("mousedown", (e) => {
+        if (el.getAttribute("contenteditable") === "true") return;
+        e.stopPropagation();
+        if (connectMode) {
+          handleConnectClick(el.id);
+          return;
+        }
+        selectElement(el.id);
+        activeDragEl = el;
+        hasMoved = false;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragOrigX = parseFloat(el.style.left) || 0;
+        dragOrigY = parseFloat(el.style.top) || 0;
+      });
+    }
+
+    function createNodeElement(node) {
+      const el = document.createElement("div");
+      el.className = `node ${node.type || ""}`.trim();
+      el.id = node.id;
+      el.dataset.type = node.type || "";
+      el.textContent = node.text;
+      el.style.left = node.x + "px";
+      el.style.top = node.y + "px";
+      if (node.w) el.style.width = node.w + "px";
+      if (node.h) el.style.minHeight = node.h + "px";
+
+      makeDraggable(el, true);
+
+      el.addEventListener("dblclick", (e) => {
+        e.stopPropagation();
+        clearTimeout(el._clickTimer);
+        closeDetailModal();
+        el.setAttribute("contenteditable", "true");
+        el.focus();
+      });
+
+      el.addEventListener("blur", () => {
+        el.removeAttribute("contenteditable");
+        drawLines();
+        saveState();
+      });
+
+      canvas.appendChild(el);
+    }
+
+    function selectElement(id) {
+      document.querySelectorAll(".node, .group-box").forEach(n => n.classList.remove("selected"));
+      selectedNodeId = id;
+      const el = document.getElementById(id);
+      if (el) el.classList.add("selected");
+    }
+
+    function handleConnectClick(id) {
+      if (!connectSourceId) {
+        connectSourceId = id;
+        document.getElementById(id).classList.add("connect-source");
+        statusText.textContent = "Pilih kotak TUJUAN...";
+      } else {
+        if (connectSourceId !== id) {
+          const style = document.getElementById("line-style").value;
+          lines.push({ from: connectSourceId, to: id, style });
+          drawLines();
+          saveState();
+        }
+        document.querySelectorAll(".node, .group-box").forEach(n => n.classList.remove("connect-source"));
+        connectSourceId = null;
+      }
+    }
+
+    function getAnchorPoint(rect, cRect, side, ratio) {
+      const r = (typeof ratio === "number") ? Math.max(0, Math.min(1, ratio)) : 0.5;
+      const left = rect.left - cRect.left;
+      const right = rect.right - cRect.left;
+      const top = rect.top - cRect.top;
+      const bottom = rect.bottom - cRect.top;
+      if (side === "left") return { x: left, y: top + rect.height * r };
+      if (side === "right") return { x: right, y: top + rect.height * r };
+      if (side === "top") return { x: left + rect.width * r, y: top };
+      return { x: left + rect.width * r, y: bottom }; // bottom
+    }
+
+    function snapToNearestEdge(rect, cRect, px, py) {
+      const left = rect.left - cRect.left;
+      const right = rect.right - cRect.left;
+      const top = rect.top - cRect.top;
+      const bottom = rect.bottom - cRect.top;
+
+      const dLeft = Math.abs(px - left);
+      const dRight = Math.abs(px - right);
+      const dTop = Math.abs(py - top);
+      const dBottom = Math.abs(py - bottom);
+
+      const minD = Math.min(dLeft, dRight, dTop, dBottom);
+      if (minD === dLeft) {
+        return { side: "left", ratio: Math.max(0.05, Math.min(0.95, (py - top) / rect.height)) };
+      }
+      if (minD === dRight) {
+        return { side: "right", ratio: Math.max(0.05, Math.min(0.95, (py - top) / rect.height)) };
+      }
+      if (minD === dTop) {
+        return { side: "top", ratio: Math.max(0.05, Math.min(0.95, (px - left) / rect.width)) };
+      }
+      return { side: "bottom", ratio: Math.max(0.05, Math.min(0.95, (px - left) / rect.width)) };
+    }
+
+    function getLineGeometry(line, cRect) {
+      const fromEl = document.getElementById(line.from);
+      const toEl = document.getElementById(line.to);
+      if (!fromEl || !toEl) return null;
+
+      const r1 = fromEl.getBoundingClientRect();
+      const r2 = toEl.getBoundingClientRect();
+      const c1x = r1.left - cRect.left + r1.width / 2;
+      const c1y = r1.top - cRect.top + r1.height / 2;
+      const c2x = r2.left - cRect.left + r2.width / 2;
+      const c2y = r2.top - cRect.top + r2.height / 2;
+
+      const dx = c2x - c1x;
+      const dy = c2y - c1y;
+
+      const defaultMode = (Math.abs(dx) > Math.abs(dy) * 1.4) ? "horizontal" : "vertical";
+      const mode = line.routeMode || defaultMode;
+
+      const defaultFromSide = mode === "horizontal" ? (dx >= 0 ? "right" : "left") : (dy >= 0 ? "bottom" : "top");
+      const defaultToSide = mode === "horizontal" ? (dx >= 0 ? "left" : "right") : (dy >= 0 ? "top" : "bottom");
+
+      const fromSide = line.fromSide || defaultFromSide;
+      const toSide = line.toSide || defaultToSide;
+      const p1 = getAnchorPoint(r1, cRect, fromSide, line.fromRatio);
+      const p2 = getAnchorPoint(r2, cRect, toSide, line.toRatio);
+
+      const useHoriz = (fromSide === "left" || fromSide === "right") && (toSide === "left" || toSide === "right");
+      const useVert = (fromSide === "top" || fromSide === "bottom") && (toSide === "top" || toSide === "bottom");
+
+      if (Array.isArray(line.waypoints) && line.waypoints.length > 0) {
+        let d = `M ${p1.x} ${p1.y}`;
+        line.waypoints.forEach(wp => {
+          d += ` L ${wp.x} ${wp.y}`;
+        });
+        d += ` L ${p2.x} ${p2.y}`;
+        return { d, mode: "custom", p1, p2, waypoints: line.waypoints };
+      }
+
+      const STUB = 15; // jarak garis keluar dari pinggir kotak agar tidak mepet/nempel
+      if (useHoriz || (!useVert && mode === "horizontal")) {
+        const defaultMidX = (p1.x + p2.x) / 2;
+        const midX = (typeof line.midPos === "number") ? line.midPos : defaultMidX;
+        const s1y = p1.y + (fromSide === "top" ? -STUB : fromSide === "bottom" ? STUB : 0);
+        const s2y = p2.y + (toSide === "top" ? -STUB : toSide === "bottom" ? STUB : 0);
+        let d = `M ${p1.x} ${p1.y}`;
+        if (s1y !== p1.y) d += ` L ${p1.x} ${s1y}`;
+        d += ` L ${midX} ${s1y} L ${midX} ${s2y}`;
+        if (s2y !== p2.y) d += ` L ${p2.x} ${s2y}`;
+        d += ` L ${p2.x} ${p2.y}`;
+        return { d, mode: "horizontal", hx: midX, hy: (s1y + s2y) / 2, p1, p2 };
+      } else {
+        const defaultMidY = (p1.y + p2.y) / 2;
+        const midY = (typeof line.midPos === "number") ? line.midPos : defaultMidY;
+        const s1x = p1.x + (fromSide === "left" ? -STUB : fromSide === "right" ? STUB : 0);
+        const s2x = p2.x + (toSide === "left" ? -STUB : toSide === "right" ? STUB : 0);
+        let d = `M ${p1.x} ${p1.y}`;
+        if (s1x !== p1.x) d += ` L ${s1x} ${p1.y}`;
+        d += ` L ${s1x} ${midY} L ${s2x} ${midY}`;
+        if (s2x !== p2.x) d += ` L ${s2x} ${p2.y}`;
+        d += ` L ${p2.x} ${p2.y}`;
+        return { d, mode: "vertical", hx: (s1x + s2x) / 2, hy: midY, p1, p2 };
+      }
+    }
+
+    function drawLines() {
+      const cRect = canvas.getBoundingClientRect();
+      svg.setAttribute("width", canvas.offsetWidth);
+      svg.setAttribute("height", canvas.offsetHeight);
+      svg.innerHTML = "";
+      const NS = "http://www.w3.org/2000/svg";
+
+      lines.forEach((line, index) => {
+        const geo = getLineGeometry(line, cRect);
+        if (!geo) return;
+
+        const path = document.createElementNS(NS, "path");
+        path.setAttribute("d", geo.d);
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", "#333");
+        path.setAttribute("stroke-width", "1.5");
+        if (line.style === "dashed") path.setAttribute("stroke-dasharray", "5,4");
+        svg.appendChild(path);
+
+        const hit = document.createElementNS(NS, "path");
+        hit.setAttribute("d", geo.d);
+        hit.setAttribute("fill", "none");
+        hit.setAttribute("stroke", "transparent");
+        hit.setAttribute("stroke-width", "10");
+        hit.setAttribute("class", "line-hit");
+        hit.setAttribute("title", "Geser garis: ubah posisi | Klik kanan: tambah titik belok bebas | Klik tanpa geser: hapus garis");
+        hit.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const cRectNow = canvas.getBoundingClientRect();
+          const wx = Math.round(e.clientX - cRectNow.left);
+          const wy = Math.round(e.clientY - cRectNow.top);
+          if (!Array.isArray(line.waypoints)) line.waypoints = [];
+          line.waypoints.push({ x: wx, y: wy });
+          drawLines();
+          saveState();
+        });
+        hit.addEventListener("mousedown", (e) => {
+          e.stopPropagation();
+          activeDragLineIndex = index;
+          activeDragLinePart = "mid";
+          hasLineDragged = false;
+          lineDragStartX = e.clientX;
+          lineDragStartY = e.clientY;
+        });
+        hit.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (hasLineDragged) return;
+          if (confirm("Hapus garis ini?")) {
+            lines.splice(index, 1);
+            drawLines();
+            saveState();
+          }
+        });
+        svg.appendChild(hit);
+
+        if (geo.mode === "custom" && Array.isArray(geo.waypoints)) {
+          // Titik kontrol oranye untuk belokan bebas semau pengguna
+          geo.waypoints.forEach((wp, wpIdx) => {
+            const wHandle = document.createElementNS(NS, "circle");
+            wHandle.setAttribute("cx", wp.x);
+            wHandle.setAttribute("cy", wp.y);
+            wHandle.setAttribute("r", "5.5");
+            wHandle.setAttribute("class", "line-waypoint-handle");
+            wHandle.setAttribute("title", "Geser titik belok bebas | Klik ganda: Hapus titik belok ini");
+            wHandle.addEventListener("mousedown", (e) => {
+              e.stopPropagation();
+              activeDragLineIndex = index;
+              activeDragLinePart = "waypoint";
+              activeDragWaypointIdx = wpIdx;
+              hasLineDragged = false;
+              lineDragStartX = e.clientX;
+              lineDragStartY = e.clientY;
+            });
+            wHandle.addEventListener("dblclick", (e) => {
+              e.stopPropagation();
+              line.waypoints.splice(wpIdx, 1);
+              if (line.waypoints.length === 0) delete line.waypoints;
+              drawLines();
+              saveState();
+            });
+            svg.appendChild(wHandle);
+          });
+        } else {
+          // Titik kontrol biru untuk menggeser sudut / belokan garis otomatis
+          const handle = document.createElementNS(NS, "circle");
+          handle.setAttribute("cx", geo.hx);
+          handle.setAttribute("cy", geo.hy);
+          handle.setAttribute("r", "5");
+          handle.setAttribute("class", "line-handle");
+          handle.setAttribute("title", "Geser sudut garis | Klik ganda: Reset ke tengah");
+          handle.addEventListener("mousedown", (e) => {
+            e.stopPropagation();
+            activeDragLineIndex = index;
+            activeDragLinePart = "mid";
+            hasLineDragged = false;
+            lineDragStartX = e.clientX;
+            lineDragStartY = e.clientY;
+          });
+          handle.addEventListener("dblclick", (e) => {
+            e.stopPropagation();
+            delete line.midPos;
+            drawLines();
+            saveState();
+          });
+          svg.appendChild(handle);
+        }
+
+        // Titik kontrol hijau di ujung AWAL (from) untuk menempel di pinggir kotak asal
+        const hFrom = document.createElementNS(NS, "circle");
+        hFrom.setAttribute("cx", geo.p1.x);
+        hFrom.setAttribute("cy", geo.p1.y);
+        hFrom.setAttribute("r", "4.5");
+        hFrom.setAttribute("class", "line-end-handle");
+        hFrom.setAttribute("title", "Geser titik tempel di pinggir kotak asal | Klik ganda: Reset");
+        hFrom.addEventListener("mousedown", (e) => {
+          e.stopPropagation();
+          activeDragLineIndex = index;
+          activeDragLinePart = "from";
+          hasLineDragged = false;
+          lineDragStartX = e.clientX;
+          lineDragStartY = e.clientY;
+        });
+        hFrom.addEventListener("dblclick", (e) => {
+          e.stopPropagation();
+          delete line.fromSide;
+          delete line.fromRatio;
+          drawLines();
+          saveState();
+        });
+        svg.appendChild(hFrom);
+
+        // Titik kontrol hijau di ujung AKHIR (to) untuk menempel di pinggir kotak tujuan
+        const hTo = document.createElementNS(NS, "circle");
+        hTo.setAttribute("cx", geo.p2.x);
+        hTo.setAttribute("cy", geo.p2.y);
+        hTo.setAttribute("r", "4.5");
+        hTo.setAttribute("class", "line-end-handle");
+        hTo.setAttribute("title", "Geser titik tempel di pinggir kotak tujuan | Klik ganda: Reset");
+        hTo.addEventListener("mousedown", (e) => {
+          e.stopPropagation();
+          activeDragLineIndex = index;
+          activeDragLinePart = "to";
+          hasLineDragged = false;
+          lineDragStartX = e.clientX;
+          lineDragStartY = e.clientY;
+        });
+        hTo.addEventListener("dblclick", (e) => {
+          e.stopPropagation();
+          delete line.toSide;
+          delete line.toRatio;
+          drawLines();
+          saveState();
+        });
+        svg.appendChild(hTo);
+      });
+    }
+
+    document.getElementById("btn-add-box").addEventListener("click", () => {
+      const type = document.getElementById("new-box-type").value;
+      const id = "custom-" + nodeCounter++;
+      createNodeElement({
+        id,
+        text: "Kotak Baru " + (nodeCounter - 1),
+        x: 60 + ((nodeCounter * 20) % 200),
+        y: 680 + ((nodeCounter * 15) % 120),
+        w: 130,
+        h: 36,
+        type
+      });
+      selectElement(id);
+      saveState();
+    });
+
+    function deleteSelectedNode() {
+      if (!selectedNodeId) return alert("Klik salah satu kotak terlebih dahulu.");
+      const el = document.getElementById(selectedNodeId);
+      if (el && el.classList.contains("group-box")) return alert("Kotak grup tidak bisa dihapus.");
+      if (el) el.remove();
+      delete nodeDetails[selectedNodeId];
+      for (let i = lines.length - 1; i >= 0; i--) {
+        if (lines[i].from === selectedNodeId || lines[i].to === selectedNodeId) lines.splice(i, 1);
+      }
+      selectedNodeId = null;
+      drawLines();
+      saveState();
+    }
+
+    document.getElementById("btn-delete-box").addEventListener("click", deleteSelectedNode);
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Delete" && document.activeElement.tagName !== "INPUT" && document.activeElement.getAttribute("contenteditable") !== "true") {
+        deleteSelectedNode();
+      }
+    });
+
+    btnConnect.addEventListener("click", () => {
+      connectMode = !connectMode;
+      connectSourceId = null;
+      document.querySelectorAll(".node, .group-box").forEach(n => n.classList.remove("connect-source"));
+      btnConnect.classList.toggle("active", connectMode);
+      statusText.textContent = connectMode ? "MODE GARIS: Klik kotak/grup ASAL lalu kotak/grup TUJUAN." : "Klik kotak untuk detail/popup | Geser untuk pindah";
+    });
+
+    document.getElementById("btn-undo-line").addEventListener("click", () => {
+      if (lines.length > 0) { lines.pop(); drawLines(); saveState(); }
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      if (confirm("Kembalikan ke susunan awal?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      }
+    });
+
+    document.getElementById("btn-open-hasil").addEventListener("click", () => saveState());
+
+    canvas.addEventListener("click", () => {
+      if (!connectMode) {
+        selectedNodeId = null;
+        document.querySelectorAll(".node, .group-box").forEach(n => n.classList.remove("selected"));
+      }
+    });
+
+    document.querySelectorAll(".group-box").forEach(grp => makeDraggable(grp, false));
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const data = JSON.parse(saved);
+      (data.nodes || defaultNodes).forEach(createNodeElement);
+      lines = data.lines || defaultLines.slice();
+      nodeCounter = data.nodeCounter || 1;
+      nodeDetails = data.details || {};
+      if (data.groups) {
+        data.groups.forEach(g => {
+          const el = document.getElementById(g.id);
+          if (el) { el.style.left = g.left + "px"; el.style.top = g.top + "px"; }
+        });
+      }
+    } else {
+      defaultNodes.forEach(createNodeElement);
+      lines = defaultLines.slice();
+      saveState();
+    }
+    drawLines();
+  </script>
+</body>
+</html>

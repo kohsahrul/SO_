@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hasil Struktur Organisasi PT PNM (Persero)</title>
+  <style>
+    :root {
+      --primary-blue: #005b96;
+      --bod-blue: #a8d4f5;
+      --bod-border: #3a7ca5;
+      --line-color: #333;
+      --bg-light: #eef2f6;
+      --box-bg: #ffffff;
+      --text-color: #1f2937;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg-light);
+      color: var(--text-color);
+      font-size: 11px;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .toolbar .brand {
+      font-weight: 700;
+      font-size: 13px;
+      color: #a78bfa;
+      margin-right: 10px;
+    }
+    .toolbar button, .toolbar a.btn-link {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 11px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .toolbar a.edit-btn {
+      background: #0284c7;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+    .workspace {
+      padding: 20px;
+      overflow: auto;
+    }
+    .canvas-container {
+      width: 1480px;
+      height: 920px;
+      margin: 0 auto;
+      background: #fff;
+      position: relative;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    .chart-header {
+      position: absolute;
+      top: 14px;
+      left: 24px;
+      right: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--primary-blue);
+      padding-bottom: 8px;
+      z-index: 2;
+    }
+    .chart-header .left { font-weight: 700; font-size: 14px; color: #b91c1c; }
+    .chart-header .left span { display: block; font-weight: 500; color: #374151; font-size: 11px; }
+    .chart-header .center { text-align: center; }
+    .chart-header .center h1 { font-size: 17px; color: var(--primary-blue); }
+    .chart-header .center p { font-size: 10.5px; color: #4b5563; }
+    .chart-header .right { font-weight: 800; font-size: 20px; color: var(--primary-blue); }
+    .kantor-pusat-frame {
+      position: absolute;
+      left: 24px;
+      top: 230px;
+      width: 1432px;
+      height: 445px;
+      border: 2px solid #333;
+      z-index: 1;
+    }
+    .kantor-pusat-label {
+      position: absolute;
+      top: -18px;
+      left: 0;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .bod-label {
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    svg.lines-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .node {
+      position: absolute;
+      background: var(--box-bg);
+      border: 1.5px solid var(--line-color);
+      border-radius: 3px;
+      padding: 5px 8px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 10px;
+      line-height: 1.25;
+      min-width: 100px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .node:hover {
+      box-shadow: 0 2px 8px rgba(0, 91, 150, 0.28);
+      border-color: var(--primary-blue);
+    }
+    .node.bod { background: var(--bod-blue); border-color: var(--bod-border); font-weight: 700; text-transform: uppercase; }
+    .node.header-group { background: #e5eef5; border-color: #64748b; font-weight: 700; }
+    .node.sub { font-weight: 500; background: #fff; }
+    .group-box {
+      position: absolute;
+      border: 1.5px solid #333;
+      background: #f9fafb;
+      z-index: 2;
+    }
+    .group-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 10px;
+      padding: 4px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    /* Popup Detail (Read-Only) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+      overflow: hidden;
+      font-size: 13px;
+    }
+    .modal-header {
+      background: var(--primary-blue);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h2 { font-size: 14px; font-weight: 700; }
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 16px;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    .detail-row {
+      margin-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+    .detail-row:last-child { border-bottom: none; margin-bottom: 0; }
+    .detail-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .detail-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .detail-list {
+      margin-left: 18px;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: #1e293b;
+    }
+    .empty-text {
+      color: #94a3b8;
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    @media print {
+      @page { size: landscape; margin: 6mm; }
+      body { background: #fff; }
+      .toolbar, .modal-overlay { display: none !important; }
+      .workspace { padding: 0; }
+      .canvas-container { box-shadow: none; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="workspace">
+    <div class="canvas-container" id="canvas">
+      <div class="chart-header">
+        <div class="left">Danantara <span>Indonesia</span></div>
+        <div class="center">
+          <h1>Struktur Organisasi PT Permodalan Nasional Madani (Persero)</h1>
+          <p>Berlaku Efektif tanggal 16 Desember 2026 (Sesuai Surat Persetujuan Dewan Komisaris Nomor: S-179/PNM-KOM/XII/26)</p>
+        </div>
+        <div class="right">PNM</div>
+      </div>
+
+      <div class="kantor-pusat-frame">
+        <div class="kantor-pusat-label">Kantor Pusat</div>
+        <div class="bod-label">Board of Directors</div>
+      </div>
+
+      <div class="group-box" id="grp-dekom" style="left: 1090px; top: 82px; width: 350px; height: 120px;">
+        <div class="group-title">KOMITE DEWAN KOMISARIS</div>
+      </div>
+
+      <div class="group-box" id="grp-direksi" style="left: 930px; top: 695px; width: 520px; height: 200px;">
+        <div class="group-title">KOMITE DIREKSI</div>
+      </div>
+
+      <svg id="lines-svg" class="lines-layer"></svg>
+    </div>
+  </div>
+
+  <!-- Popup Read-Only Detail Kotak -->
+  <div class="modal-overlay" id="detail-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title">Detail Kotak</h2>
+        <button class="modal-close" id="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-row">
+          <div class="detail-label">Singkatan</div>
+          <div class="detail-value" id="view-singkatan">-</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Kepala Divisi</div>
+          <div class="detail-value" id="view-kepala">-</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Wakil Kepala Divisi</div>
+          <div class="detail-value" id="view-wakil">-</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Bagian</div>
+          <ol class="detail-list" id="view-bagian"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "pnm_org_chart_data_v12";
+    const canvas = document.getElementById("canvas");
+    const svg = document.getElementById("lines-svg");
+    const modal = document.getElementById("detail-modal");
+    const modalTitle = document.getElementById("modal-title");
+    const viewSingkatan = document.getElementById("view-singkatan");
+    const viewKepala = document.getElementById("view-kepala");
+    const viewWakil = document.getElementById("view-wakil");
+    const viewBagian = document.getElementById("view-bagian");
+
+    let nodeDetails = {};
+
+    function openDetail(nodeId, title) {
+      const d = nodeDetails[nodeId] || {};
+      modalTitle.textContent = title;
+      viewSingkatan.innerHTML = d.singkatan ? d.singkatan : '<span class="empty-text">Belum diisi</span>';
+      viewKepala.innerHTML = d.kepala ? d.kepala : '<span class="empty-text">Belum diisi</span>';
+      viewWakil.innerHTML = d.wakil ? d.wakil : '<span class="empty-text">Belum diisi</span>';
+      viewBagian.innerHTML = "";
+      const list = (d.bagian || []).filter(v => v && v.trim().length > 0).slice(0, 10);
+      if (list.length === 0) {
+        const li = document.createElement("li");
+        li.className = "empty-text";
+        li.textContent = "Belum ada bagian";
+        li.style.listStyle = "none";
+        li.style.marginLeft = "-18px";
+        viewBagian.appendChild(li);
+      } else {
+        list.forEach(item => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          viewBagian.appendChild(li);
+        });
+      }
+      modal.classList.add("open");
+    }
+
+    document.getElementById("modal-close-btn").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+    function renderResult() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) {
+        alert("Belum ada data dari halaman edit. Silakan buka edit.html terlebih dahulu.");
+        return;
+      }
+      const data = JSON.parse(saved);
+      nodeDetails = data.details || {};
+
+      if (data.groups) {
+        data.groups.forEach(g => {
+          const el = document.getElementById(g.id);
+          if (el) { el.style.left = g.left + "px"; el.style.top = g.top + "px"; }
+        });
+      }
+
+      (data.nodes || []).forEach(node => {
+        const el = document.createElement("div");
+        el.className = `node ${node.type || ""}`.trim();
+        el.id = node.id;
+        el.textContent = node.text;
+        el.style.left = node.x + "px";
+        el.style.top = node.y + "px";
+        if (node.w) el.style.width = node.w + "px";
+        if (node.h) el.style.minHeight = node.h + "px";
+        el.addEventListener("click", () => openDetail(node.id, node.text));
+        canvas.appendChild(el);
+      });
+
+      const cRect = canvas.getBoundingClientRect();
+      svg.setAttribute("width", canvas.offsetWidth);
+      svg.setAttribute("height", canvas.offsetHeight);
+      svg.innerHTML = "";
+      const NS = "http://www.w3.org/2000/svg";
+
+      function getAnchorPoint(rect, side, ratio) {
+        const r = (typeof ratio === "number") ? Math.max(0, Math.min(1, ratio)) : 0.5;
+        const left = rect.left - cRect.left;
+        const right = rect.right - cRect.left;
+        const top = rect.top - cRect.top;
+        const bottom = rect.bottom - cRect.top;
+        if (side === "left") return { x: left, y: top + rect.height * r };
+        if (side === "right") return { x: right, y: top + rect.height * r };
+        if (side === "top") return { x: left + rect.width * r, y: top };
+        return { x: left + rect.width * r, y: bottom };
+      }
+
+      (data.lines || []).forEach(line => {
+        const fromEl = document.getElementById(line.from);
+        const toEl = document.getElementById(line.to);
+        if (!fromEl || !toEl) return;
+
+        const r1 = fromEl.getBoundingClientRect();
+        const r2 = toEl.getBoundingClientRect();
+        const c1x = r1.left - cRect.left + r1.width / 2;
+        const c1y = r1.top - cRect.top + r1.height / 2;
+        const c2x = r2.left - cRect.left + r2.width / 2;
+        const c2y = r2.top - cRect.top + r2.height / 2;
+
+        const dx = c2x - c1x;
+        const dy = c2y - c1y;
+
+        const defaultMode = (Math.abs(dx) > Math.abs(dy) * 1.4) ? "horizontal" : "vertical";
+        const mode = line.routeMode || defaultMode;
+
+        const defaultFromSide = mode === "horizontal" ? (dx >= 0 ? "right" : "left") : (dy >= 0 ? "bottom" : "top");
+        const defaultToSide = mode === "horizontal" ? (dx >= 0 ? "left" : "right") : (dy >= 0 ? "top" : "bottom");
+
+        const fromSide = line.fromSide || defaultFromSide;
+        const toSide = line.toSide || defaultToSide;
+        const p1 = getAnchorPoint(r1, fromSide, line.fromRatio);
+        const p2 = getAnchorPoint(r2, toSide, line.toRatio);
+
+        const useHoriz = (fromSide === "left" || fromSide === "right") && (toSide === "left" || toSide === "right");
+        const useVert = (fromSide === "top" || fromSide === "bottom") && (toSide === "top" || toSide === "bottom");
+
+        const STUB = 15;
+        let d = "";
+        if (Array.isArray(line.waypoints) && line.waypoints.length > 0) {
+          d = `M ${p1.x} ${p1.y}`;
+          line.waypoints.forEach(wp => {
+            d += ` L ${wp.x} ${wp.y}`;
+          });
+          d += ` L ${p2.x} ${p2.y}`;
+        } else if (useHoriz || (!useVert && mode === "horizontal")) {
+          const defaultMidX = (p1.x + p2.x) / 2;
+          const midX = (typeof line.midPos === "number") ? line.midPos : defaultMidX;
+          const s1y = p1.y + (fromSide === "top" ? -STUB : fromSide === "bottom" ? STUB : 0);
+          const s2y = p2.y + (toSide === "top" ? -STUB : toSide === "bottom" ? STUB : 0);
+          d = `M ${p1.x} ${p1.y}`;
+          if (s1y !== p1.y) d += ` L ${p1.x} ${s1y}`;
+          d += ` L ${midX} ${s1y} L ${midX} ${s2y}`;
+          if (s2y !== p2.y) d += ` L ${p2.x} ${s2y}`;
+          d += ` L ${p2.x} ${p2.y}`;
+        } else {
+          const defaultMidY = (p1.y + p2.y) / 2;
+          const midY = (typeof line.midPos === "number") ? line.midPos : defaultMidY;
+          const s1x = p1.x + (fromSide === "left" ? -STUB : fromSide === "right" ? STUB : 0);
+          const s2x = p2.x + (toSide === "left" ? -STUB : toSide === "right" ? STUB : 0);
+          d = `M ${p1.x} ${p1.y}`;
+          if (s1x !== p1.x) d += ` L ${s1x} ${p1.y}`;
+          d += ` L ${s1x} ${midY} L ${s2x} ${midY}`;
+          if (s2x !== p2.x) d += ` L ${s2x} ${p2.y}`;
+          d += ` L ${p2.x} ${p2.y}`;
+        }
+
+        const path = document.createElementNS(NS, "path");
+        path.setAttribute("d", d);
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", "#333");
+        path.setAttribute("stroke-width", "1.5");
+        if (line.style === "dashed") path.setAttribute("stroke-dasharray", "5,4");
+        svg.appendChild(path);
+      });
+    }
+
+    window.addEventListener("load", renderResult);
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY) location.reload();
+    });
+  </script>
+</body>
+</html>
