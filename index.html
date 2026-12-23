@@ -342,13 +342,143 @@
     document.getElementById("modal-close-btn").addEventListener("click", () => modal.classList.remove("open"));
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
 
+    const defaultNodes = [
+      { id: "rups", text: "RUPS", x: 640, y: 86, w: 140, h: 36, type: "" },
+      { id: "dps", text: "Dewan Pengawas Syariah", x: 430, y: 148, w: 145, h: 38, type: "" },
+      { id: "dekom", text: "DEWAN KOMISARIS", x: 880, y: 148, w: 155, h: 38, type: "" },
+      { id: "kd1", text: "Komite Audit", x: 1105, y: 116, w: 155, h: 32, type: "sub" },
+      { id: "kd2", text: "Komite Nominasi & Remunerasi", x: 1272, y: 116, w: 155, h: 32, type: "sub" },
+      { id: "kd3", text: "Komite Pemantau Risiko", x: 1105, y: 158, w: 155, h: 32, type: "sub" },
+      { id: "kd4", text: "Komite Tata Kelola Terintegrasi", x: 1272, y: 158, w: 155, h: 32, type: "sub" },
+      { id: "dirut", text: "DIREKTUR UTAMA", x: 625, y: 245, w: 170, h: 42, type: "bod" },
+      { id: "wadirut", text: "WAKIL DIREKTUR UTAMA", x: 420, y: 270, w: 170, h: 40, type: "bod" },
+      { id: "dir-keu", text: "DIREKTUR KEUANGAN", x: 250, y: 318, w: 155, h: 44, type: "bod" },
+      { id: "dir-ops", text: "DIREKTUR OPERASIONAL & HUB. KELEMBAGAAN", x: 485, y: 318, w: 185, h: 44, type: "bod" },
+      { id: "dir-bisnis", text: "DIREKTUR BISNIS & SDM", x: 750, y: 318, w: 175, h: 44, type: "bod" },
+      { id: "dir-it", text: "DIREKTUR DIGITAL & TI", x: 990, y: 318, w: 165, h: 44, type: "bod" },
+      { id: "kep-tksk", text: "Kepala Tata Kelola Syariah & Kepatuhan", x: 38, y: 396, w: 118, h: 46, type: "header-group" },
+      { id: "tk1", text: "Legal", x: 52, y: 458, w: 104, h: 32, type: "sub" },
+      { id: "tk2", text: "Kepatuhan", x: 52, y: 498, w: 104, h: 32, type: "sub" },
+      { id: "tk3", text: "Tata Kelola Syariah", x: 52, y: 538, w: 104, h: 34, type: "sub" },
+      { id: "evp-mr", text: "EVP Manajemen Risiko", x: 166, y: 396, w: 112, h: 46, type: "header-group" },
+      { id: "mr1", text: "Manajemen Risiko Ops & Korporasi", x: 178, y: 458, w: 104, h: 38, type: "sub" },
+      { id: "mr2", text: "Manajemen Risiko Kredit", x: 178, y: 504, w: 104, h: 34, type: "sub" },
+      { id: "mr3", text: "Pengawasan", x: 178, y: 546, w: 104, h: 30, type: "sub" },
+      { id: "keu1", text: "Tresuri dan Pendanaan", x: 298, y: 406, w: 112, h: 34, type: "sub" },
+      { id: "keu2", text: "Akuntansi Manajemen & Keuangan", x: 298, y: 448, w: 112, h: 36, type: "sub" },
+      { id: "keu3", text: "Rencana Strategi Perusahaan", x: 298, y: 492, w: 112, h: 34, type: "sub" },
+      { id: "keu4", text: "Enterprise Information Management", x: 298, y: 534, w: 112, h: 36, type: "sub" },
+      { id: "ops1", text: "Pengadaan & Pengendalian Infrastruktur", x: 428, y: 406, w: 116, h: 38, type: "sub" },
+      { id: "ops2", text: "Operasi", x: 428, y: 452, w: 116, h: 32, type: "sub" },
+      { id: "ops3", text: "Pengelolaan Jaringan", x: 428, y: 492, w: 116, h: 32, type: "sub" },
+      { id: "evp-hkp", text: "EVP Hub. Kelembagaan & Pemberdayaan", x: 556, y: 396, w: 120, h: 46, type: "header-group" },
+      { id: "hkp1", text: "Hubungan Kelembagaan", x: 568, y: 458, w: 108, h: 34, type: "sub" },
+      { id: "hkp2", text: "Pengembangan Kapasitas Usaha & TJSL", x: 568, y: 500, w: 108, h: 38, type: "sub" },
+      { id: "evp-bisnis", text: "EVP Bisnis", x: 696, y: 396, w: 112, h: 40, type: "header-group" },
+      { id: "bs1", text: "Bisnis Mikro", x: 710, y: 458, w: 100, h: 32, type: "sub" },
+      { id: "bs2", text: "Credit Recovery", x: 710, y: 498, w: 100, h: 32, type: "sub" },
+      { id: "bs3", text: "Jasa Manajemen", x: 710, y: 538, w: 100, h: 32, type: "sub" },
+      { id: "hc1", text: "Human Capital Services", x: 822, y: 406, w: 104, h: 36, type: "sub" },
+      { id: "hc2", text: "HC Strategic & Development", x: 822, y: 452, w: 104, h: 38, type: "sub" },
+      { id: "it1", text: "Strategi & Perencanaan TI", x: 944, y: 406, w: 116, h: 36, type: "sub" },
+      { id: "it2", text: "Pengembangan Aplikasi TI", x: 944, y: 450, w: 116, h: 36, type: "sub" },
+      { id: "it3", text: "Operasional TI", x: 944, y: 494, w: 116, h: 32, type: "sub" },
+      { id: "it4", text: "Desk Security TI", x: 944, y: 534, w: 116, h: 32, type: "sub" },
+      { id: "evp-stkp", text: "EVP Strategic Transf. & Kredit Program", x: 1078, y: 396, w: 118, h: 46, type: "header-group" },
+      { id: "st1", text: "Strategic Transformation", x: 1090, y: 458, w: 106, h: 34, type: "sub" },
+      { id: "st2", text: "Pengembangan Bisnis", x: 1090, y: 500, w: 106, h: 34, type: "sub" },
+      { id: "st3", text: "Pengelolaan Kredit Program", x: 1090, y: 542, w: 106, h: 36, type: "sub" },
+      { id: "kep-spi", text: "Kepala Satuan Pengawasan Intern", x: 1208, y: 396, w: 118, h: 46, type: "header-group" },
+      { id: "sp1", text: "Pengendalian Mutu & Audit TI", x: 1220, y: 458, w: 106, h: 38, type: "sub" },
+      { id: "sp2", text: "Audit Operasional & Investigasi", x: 1220, y: 504, w: 106, h: 38, type: "sub" },
+      { id: "corsec", text: "Corporate Secretary", x: 1338, y: 396, w: 106, h: 42, type: "header-group" },
+      { id: "reg1", text: "Regional UMi 1", x: 520, y: 702, w: 126, h: 32, type: "" },
+      { id: "reg2", text: "Regional UMi 2", x: 520, y: 744, w: 126, h: 32, type: "" },
+      { id: "reg3", text: "Regional UMi 3", x: 520, y: 786, w: 126, h: 32, type: "" },
+      { id: "cabang", text: "Kantor Cabang", x: 745, y: 816, w: 130, h: 32, type: "" },
+      { id: "unit", text: "Kantor Unit", x: 745, y: 862, w: 130, h: 32, type: "" },
+      { id: "kdir1", text: "Komite ALCO", x: 944, y: 728, w: 156, h: 26, type: "sub" },
+      { id: "kdir2", text: "Komite Investasi", x: 1112, y: 728, w: 156, h: 26, type: "sub" },
+      { id: "kdir3", text: "Komite Produk", x: 1280, y: 728, w: 156, h: 26, type: "sub" },
+      { id: "kdir4", text: "Komite Penanganan Pelanggaran", x: 944, y: 762, w: 156, h: 26, type: "sub" },
+      { id: "kdir5", text: "Komite Manajemen Risiko", x: 1112, y: 762, w: 156, h: 26, type: "sub" },
+      { id: "kdir6", text: "Komite Pengendalian Risiko Ops", x: 1280, y: 762, w: 156, h: 26, type: "sub" },
+      { id: "kdir7", text: "Komite Pembiayaan", x: 944, y: 796, w: 156, h: 26, type: "sub" },
+      { id: "kdir8", text: "Komite TJSL", x: 1112, y: 796, w: 156, h: 26, type: "sub" },
+      { id: "kdir9", text: "Komite Pengarah IT", x: 1280, y: 796, w: 156, h: 26, type: "sub" },
+      { id: "kdir10", text: "Komite Pengarah Data", x: 944, y: 830, w: 156, h: 26, type: "sub" },
+      { id: "kdir11", text: "Komite Human Capital", x: 1112, y: 830, w: 156, h: 26, type: "sub" },
+      { id: "kdir12", text: "Komite Man. Risiko Terintegrasi", x: 1280, y: 830, w: 156, h: 26, type: "sub" },
+      { id: "kdir13", text: "Komite Remedial (WECOM)", x: 1280, y: 864, w: 156, h: 26, type: "sub" },
+    ];
+
+    const defaultLines = [
+      { from: "rups", to: "dirut", style: "solid" },
+      { from: "dps", to: "rups", style: "solid" },
+      { from: "rups", to: "dekom", style: "solid" },
+      { from: "dekom", to: "dirut", style: "dashed" },
+      { from: "dirut", to: "wadirut", style: "solid" },
+      { from: "dirut", to: "dir-keu", style: "solid" },
+      { from: "dirut", to: "dir-ops", style: "solid" },
+      { from: "dirut", to: "dir-bisnis", style: "solid" },
+      { from: "dirut", to: "dir-it", style: "solid" },
+      { from: "dirut", to: "kep-tksk", style: "solid" },
+      { from: "dirut", to: "evp-mr", style: "solid" },
+      { from: "dirut", to: "evp-stkp", style: "solid" },
+      { from: "dirut", to: "kep-spi", style: "solid" },
+      { from: "dirut", to: "corsec", style: "solid" },
+      { from: "kd1", to: "kep-spi", style: "dashed" },
+      { from: "kep-tksk", to: "tk1", style: "solid" },
+      { from: "kep-tksk", to: "tk2", style: "solid" },
+      { from: "kep-tksk", to: "tk3", style: "solid" },
+      { from: "evp-mr", to: "mr1", style: "solid" },
+      { from: "evp-mr", to: "mr2", style: "solid" },
+      { from: "evp-mr", to: "mr3", style: "solid" },
+      { from: "dir-keu", to: "keu1", style: "solid" },
+      { from: "dir-keu", to: "keu2", style: "solid" },
+      { from: "dir-keu", to: "keu3", style: "solid" },
+      { from: "dir-keu", to: "keu4", style: "solid" },
+      { from: "dir-ops", to: "ops1", style: "solid" },
+      { from: "dir-ops", to: "ops2", style: "solid" },
+      { from: "dir-ops", to: "ops3", style: "solid" },
+      { from: "dir-ops", to: "evp-hkp", style: "solid" },
+      { from: "evp-hkp", to: "hkp1", style: "solid" },
+      { from: "evp-hkp", to: "hkp2", style: "solid" },
+      { from: "dir-bisnis", to: "evp-bisnis", style: "solid" },
+      { from: "dir-bisnis", to: "hc1", style: "solid" },
+      { from: "dir-bisnis", to: "hc2", style: "solid" },
+      { from: "evp-bisnis", to: "bs1", style: "solid" },
+      { from: "evp-bisnis", to: "bs2", style: "solid" },
+      { from: "evp-bisnis", to: "bs3", style: "solid" },
+      { from: "dir-it", to: "it1", style: "solid" },
+      { from: "dir-it", to: "it2", style: "solid" },
+      { from: "dir-it", to: "it3", style: "solid" },
+      { from: "dir-it", to: "it4", style: "solid" },
+      { from: "evp-stkp", to: "st1", style: "solid" },
+      { from: "evp-stkp", to: "st2", style: "solid" },
+      { from: "evp-stkp", to: "st3", style: "solid" },
+      { from: "kep-spi", to: "sp1", style: "solid" },
+      { from: "kep-spi", to: "sp2", style: "solid" },
+      { from: "evp-bisnis", to: "reg1", style: "solid" },
+      { from: "evp-bisnis", to: "reg2", style: "solid" },
+      { from: "evp-bisnis", to: "reg3", style: "solid" },
+      { from: "reg1", to: "cabang", style: "dashed" },
+      { from: "reg2", to: "cabang", style: "dashed" },
+      { from: "reg3", to: "cabang", style: "dashed" },
+      { from: "cabang", to: "unit", style: "solid" },
+    ];
+
     function renderResult() {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) {
-        alert("Belum ada data dari halaman edit. Silakan buka edit.html terlebih dahulu.");
-        return;
-      }
-      const data = JSON.parse(saved);
+      const data = saved ? JSON.parse(saved) : {
+        nodes: defaultNodes,
+        lines: defaultLines,
+        groups: [
+          { id: "grp-dekom", left: 1090, top: 82 },
+          { id: "grp-direksi", left: 930, top: 695 }
+        ],
+        details: {}
+      };
       nodeDetails = data.details || {};
 
       if (data.groups) {
@@ -358,7 +488,8 @@
         });
       }
 
-      (data.nodes || []).forEach(node => {
+      const nodesToRender = (data.nodes && data.nodes.length > 0) ? data.nodes : defaultNodes;
+      nodesToRender.forEach(node => {
         const el = document.createElement("div");
         el.className = `node ${node.type || ""}`.trim();
         el.id = node.id;
@@ -392,7 +523,8 @@
         return { x: left + w * r, y: bottom };
       }
 
-      (data.lines || []).forEach(line => {
+      const linesToRender = (data.lines && data.lines.length > 0) ? data.lines : (saved ? [] : defaultLines);
+      linesToRender.forEach(line => {
         const fromEl = document.getElementById(line.from);
         const toEl = document.getElementById(line.to);
         if (!fromEl || !toEl) return;
