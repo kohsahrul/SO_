@@ -67,6 +67,7 @@
       border-radius: 8px;
       box-shadow: 0 4px 16px rgba(0,0,0,0.1);
       overflow: hidden;
+      zoom: 0.8; /* otomatis zoom 80% */
     }
     .chart-header {
       position: absolute;
@@ -238,7 +239,7 @@
       body { background: #fff; }
       .toolbar, .modal-overlay { display: none !important; }
       .workspace { padding: 0; }
-      .canvas-container { box-shadow: none; border-radius: 0; }
+      .canvas-container { box-shadow: none; border-radius: 0; zoom: 1; }
     }
   </style>
 </head>
@@ -371,6 +372,7 @@
       });
 
       const cRect = canvas.getBoundingClientRect();
+      const scale = cRect.width / canvas.offsetWidth || 1;
       svg.setAttribute("width", canvas.offsetWidth);
       svg.setAttribute("height", canvas.offsetHeight);
       svg.innerHTML = "";
@@ -378,14 +380,16 @@
 
       function getAnchorPoint(rect, side, ratio) {
         const r = (typeof ratio === "number") ? Math.max(0, Math.min(1, ratio)) : 0.5;
-        const left = rect.left - cRect.left;
-        const right = rect.right - cRect.left;
-        const top = rect.top - cRect.top;
-        const bottom = rect.bottom - cRect.top;
-        if (side === "left") return { x: left, y: top + rect.height * r };
-        if (side === "right") return { x: right, y: top + rect.height * r };
-        if (side === "top") return { x: left + rect.width * r, y: top };
-        return { x: left + rect.width * r, y: bottom };
+        const left = (rect.left - cRect.left) / scale;
+        const right = (rect.right - cRect.left) / scale;
+        const top = (rect.top - cRect.top) / scale;
+        const bottom = (rect.bottom - cRect.top) / scale;
+        const w = rect.width / scale;
+        const h = rect.height / scale;
+        if (side === "left") return { x: left, y: top + h * r };
+        if (side === "right") return { x: right, y: top + h * r };
+        if (side === "top") return { x: left + w * r, y: top };
+        return { x: left + w * r, y: bottom };
       }
 
       (data.lines || []).forEach(line => {
